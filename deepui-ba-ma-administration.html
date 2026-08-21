@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>សាកលវិទ្យាល័យឥន្ទ្រវិជ្ជា - សលាកបត្រ &amp; វិក្កយបត្រ</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700;900&family=Noto+Sans+Khmer:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{--bg:#F5F0E8;--fg:#2D1F14;--muted:#8B7D6B;--accent:#B8860B;--primary:#7B2D26;--card:#fff;--bdr:#DDD2C2;--gold:#C4972F}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans Khmer',sans-serif;background:var(--bg);color:var(--fg);min-height:100vh}
+.fb{font-family:'Battambang','Noto Sans Khmer',sans-serif}
+.tab-btn{padding:11px 28px;font-size:14px;font-weight:600;border:2px solid var(--bdr);background:var(--card);color:var(--muted);cursor:pointer;transition:all .3s}
+.tab-btn:first-child{border-radius:8px 0 0 8px}
+.tab-btn:last-child{border-radius:0 8px 8px 0}
+.tab-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.tab-btn:not(.active):hover{background:#FFF8EC;color:var(--primary);border-color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:22px;margin-bottom:18px}
+.fi{width:100%;padding:7px 11px;border:1.5px solid var(--bdr);border-radius:6px;font-family:'Noto Sans Khmer',sans-serif;font-size:13px;background:#FEFCF9;outline:none}
+.fi:focus{border-color:var(--accent)}
+.fl{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:3px;display:block}
+.bgo{background:linear-gradient(135deg,var(--accent),var(--gold));color:#fff;padding:13px 38px;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer}
+.bgo:hover{opacity:.9}
+.bo{background:transparent;color:var(--primary);padding:7px 18px;border:1.5px solid var(--primary);border-radius:8px;cursor:pointer}
+.export-btn{padding:10px 20px;border:2px solid var(--bdr);border-radius:8px;background:var(--card);cursor:pointer;font-size:13px;font-weight:600}
+.export-btn:hover{border-color:var(--accent);background:#FFF8EC}
+.a4-page{width:297mm;min-height:210mm;background:#fff;margin:20px auto;padding:14mm 16mm;box-shadow:0 4px 30px rgba(0,0,0,.14);font-size:12.5px;line-height:1.55;position:relative}
+.a4-page.border-double{border:3px double #000}
+.scissors{border-top:2px dashed #aaa;position:relative;margin:18px 0 0}
+.scissors::before{content:'✂';position:absolute;left:50%;top:-11px;background:#fff;padding:0 8px;transform:translateX(-50%);font-size:14px;color:#999}
+.toast{position:fixed;bottom:28px;right:28px;background:#2E7D32;color:#fff;padding:13px 22px;border-radius:10px;font-weight:600;transform:translateY(100px);opacity:0;transition:all .4s;z-index:9999}
+.toast.show{transform:translateY(0);opacity:1}
+#loadOv{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;justify-content:center;align-items:center;flex-direction:column;gap:12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;justify-content:center;align-items:center;padding:20px}
+.modal.show{display:flex}
+.modal-content{background:#fff;border-radius:16px;max-width:700px;width:100%;max-height:80vh;overflow-y:auto;padding:28px 32px;position:relative}
+.modal-close{position:sticky;top:0;float:right;font-size:28px;cursor:pointer;color:#999;background:#fff;padding:0 8px;border-radius:50%;line-height:1;z-index:5}
+.export-modal .modal-content{max-width:450px}
+@media print{.no-print{display:none!important}.a4-page{box-shadow:none;margin:0;padding:10mm 12mm;page-break-after:always}.a4-page:last-child{page-break-after:avoid}}
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header class="no-print" style="background:linear-gradient(135deg,#5A1A16,#7B2D26);padding:0">
+  <div style="max-width:1100px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+    <img src="https://uploads.onecompiler.io/44cqyzh66/44mzant86/01-4x6.png" alt="Logo" style="height:52px">
+    <div style="flex:1">
+      <div class="fb" style="color:#E8D48B;font-size:19px;font-weight:900">សាកលវិទ្យាល័យឥន្ទ្រវិជ្ជា</div>
+      <div style="color:rgba(255,255,255,.78);font-size:11px">● LocalStorage &amp; 🔐 Admin PIN: 110792</div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== TABS & ADMIN ===== -->
+<nav class="no-print" style="max-width:1100px;margin:18px auto 0;padding:0 20px;display:flex;justify-content:center;flex-wrap:wrap;gap:6px">
+  <button class="tab-btn active" onclick="swTab('form')" id="tF"><i class="fas fa-edit"></i> ១. បំពេញទិន្នន័យ</button>
+  <button class="tab-btn" onclick="swTab('a4')" id="tA"><i class="fas fa-file-alt"></i> ២. មើលទម្រង់ A4</button>
+  <button class="tab-btn" onclick="toggleAdmin()" id="tAdmin" style="background:var(--primary);color:#fff;border-color:var(--primary)"><i class="fas fa-lock"></i> 🔐 អ្នកគ្រប់គ្រង</button>
+</nav>
+
+<!-- ===== FORM SECTION ===== -->
+<div id="formSec" style="max-width:1100px;margin:0 auto;padding:18px 20px">
+
+  <div class="card">
+    <div class="fb" style="font-size:16px;font-weight:700;color:var(--primary);border-bottom:2px solid var(--gold);padding-bottom:7px;margin-bottom:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span style="background:var(--primary);color:#fff;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px">១</span>
+      ព័ត៌មានសលាកបត្រឯកត្តជន ប្រវត្តិរូបសង្ខេប
+      <span style="margin-left:auto;font-size:12px;font-weight:400;color:var(--muted)">លេខវិក្កយបត្រ: <span id="autoReceiptNo" style="font-weight:700;color:var(--primary)">UI-2026-000001</span></span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px 18px;align-items:start">
+      <div><label class="fl">ឆមាសទី</label><input type="text" id="termNo" class="fi" value="២"></div>
+      <div><label class="fl">ឆ្នាំទី</label><input type="text" id="yearNo" class="fi" value="២"></div>
+      <div></div>
+      <div>
+        <label class="fl">រូបថត (3.5x4.5)</label>
+        <div id="photoZone" style="width:100px;height:130px;border:2px dashed var(--bdr);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;background:#FEFCF9" onclick="document.getElementById('phI').click()">
+          <div id="phP" style="text-align:center;color:var(--muted);font-size:10px"><i class="fas fa-camera" style="font-size:22px;display:block;margin-bottom:3px"></i>ជ្រើសរូប</div>
+          <img id="phV" src="" style="display:none;width:100%;height:100%;object-fit:cover">
+        </div>
+        <input type="file" id="phI" accept="image/*" style="display:none" onchange="upPhoto(event)">
+      </div>
+      <div style="grid-column:1/-1"><label class="fl">នាមត្រកូល-នាមខ្លួន (ខ្មែរ)</label><input type="text" id="khN" class="fi" value="ជ្រុន ឃី" style="font-weight:600"></div>
+      <div style="grid-column:1/-1"><label class="fl">អក្សរឡាតាំង (English)</label><input type="text" id="enN" class="fi" value="CHRUN KHY" style="font-weight:600"></div>
+      <div><label class="fl">ភេទ</label><select id="gender" class="fi"><option value="ប្រុស" selected>ប្រុស</option><option value="ស្រី">ស្រី</option></select></div>
+      <div><label class="fl">ជនជាតិ</label><input type="text" id="eth" class="fi" value="ខ្មែរ"></div>
+      <div><label class="fl">សញ្ជាតិ</label><input type="text" id="nat" class="fi" value="ខ្មែរ"></div>
+      <div style="display:flex;gap:5px"><div style="width:60px"><label class="fl">ថ្ងៃ</label><input type="text" id="bD" class="fi" value="០១"></div><div style="width:80px"><label class="fl">ខែ</label><input type="text" id="bM" class="fi" value="មិនា"></div><div style="flex:1"><label class="fl">ឆ្នាំ</label><input type="text" id="bY" class="fi" value="១៩៩៣"></div></div>
+      <div style="grid-column:1/-1"><label class="fl">ទីកន្លែងកំណើត</label><input type="text" id="bP" class="fi" value="ខេត្តកំពត"></div>
+      <div style="grid-column:1/-1"><label class="fl">អាសយដ្ឋានបច្ចុប្បន្ន</label><input type="text" id="addr" class="fi" value="ភូមិសុវណ្ណសាគរ សង្កាត់កំពង់កណ្តាល ក្រុងកំពត ខេត្តកំពត"></div>
+      <div><label class="fl">ឪពុកឈ្មោះ</label><input type="text" id="faN" class="fi" value="ខេង ជ្រុន"></div>
+      <div><label class="fl">ម្តាយឈ្មោះ</label><input type="text" id="moN" class="fi" value="ស៊ិន ស៊ីណា"></div>
+      <div><label class="fl">ជានិស្សិតថ្នាក់</label><input type="text" id="exC" class="fi" value="បរិញ្ញាបត្រជាន់ខ្ពស់"></div>
+      <div style="grid-column:1/-1"><label class="fl">មហាវិទ្យាល័យ</label><input type="text" id="univ" class="fi" value="មនុស្សសាស្ត្រ និងវិទ្យាសាស្ត្រសង្គម"></div>
+      <div><label class="fl">ឯកទេសសិក្សា (Major)</label><input type="text" id="major" class="fi" value="រដ្ឋបាលសាធារណៈ"></div>
+      <div><label class="fl">មណ្ឌលប្រឡង</label><input type="text" id="exCen" class="fi" value="UI រាជធានីភ្នំពេញ"></div>
+      <div style="grid-column:1/-1"><label class="fl">ស្នើសុំចេញឯកសាររដ្ឋបាល</label><input type="text" id="docRequest" class="fi" value="ព្រឹត្តិបត្រពិន្ទុ ឆ្នាំទី១ + ទី២"></div>
+      <div style="display:flex;gap:5px"><div style="width:60px"><label class="fl">ថ្ងៃ</label><input type="text" id="eD" class="fi" value="១៦"></div><div style="width:80px"><label class="fl">ខែ</label><input type="text" id="eM" class="fi" value="សីហា"></div><div style="flex:1"><label class="fl">ឆ្នាំ</label><input type="text" id="eY" class="fi" value="២០២៦"></div></div>
+      <div style="grid-column:1/-1"><label class="fl">លេខសញ្ញាបត្របាក់ឌុប / ស.បរិញ្ញាបត្រ</label><input type="text" id="dipN" class="fi" value=""></div>
+      <div><label class="fl">សម័យប្រឡង ឬឆ្នាំជាប់</label><input type="text" id="passY" class="fi" value=""></div>
+      <div><label class="fl">ទូរស័ព្ទលេខ</label><input type="text" id="phone" class="fi" value="096 80 84 029"></div>
+    </div>
+  </div>
+
+  <!-- Receipt Info -->
+  <div class="card">
+    <div class="fb" style="font-size:16px;font-weight:700;color:var(--primary);border-bottom:2px solid var(--gold);padding-bottom:7px;margin-bottom:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span style="background:var(--primary);color:#fff;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px">២</span>
+      ព័ត៌មានវិក្កយបត្រ (Receipt Info)
+      <button onclick="openFeeModal()" class="bo" style="margin-left:auto;font-size:12px;padding:4px 14px;background:var(--gold);color:#fff;border-color:var(--gold)"><i class="fas fa-file-invoice"></i> 📋 គោលការណ៍បង់ប្រាក់</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 16px">
+      <div><label class="fl">Date</label><div style="display:flex;gap:3px"><input type="text" id="rD" class="fi" value="13" style="width:45px"><span>/</span><input type="text" id="rMo" class="fi" value="Aug" style="width:65px"><span>/</span><input type="text" id="rY" class="fi" value="2026" style="width:70px"></div></div>
+      <div><label class="fl">Nº Receipt</label><input type="text" id="rNo" class="fi" value="UI-2026-000001" style="background:#f0f0f0"></div>
+      <div><label class="fl">Degree</label><input type="text" id="rDeg" class="fi" value="បរិញ្ញាបត្រជាន់ខ្ពស់"></div>
+      <div><label class="fl">Year</label><input type="text" id="rYr" class="fi" value="2"></div>
+      <div><label class="fl">Batch</label><input type="text" id="rBa" class="fi" value="12"></div>
+      <div><label class="fl">Term</label><input type="text" id="rTe" class="fi" value="2"></div>
+      <div><label class="fl">Time</label><input type="text" id="rTi" class="fi" value="S - S"></div>
+      <div style="grid-column:1/-1"><label class="fl">Note</label><input type="text" id="rNote" class="fi" value="នីតិវិធីស្នើសុំប្រឡងបញ្ចប់គល់បញ្ជី"></div>
+    </div>
+  </div>
+
+  <!-- Items Table + Quick Add -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+      <span class="fb" style="font-weight:700;color:var(--primary)">Descriptions</span>
+      <span class="fb" style="font-size:16px;font-weight:700;color:var(--primary)">Total: $<span id="tot">80.00</span></span>
+    </div>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:12px">
+        <thead><tr style="background:var(--primary);color:#fff"><th style="padding:8px;border:1px solid #ccc;text-align:left;width:40px">ល.រ</th><th style="padding:8px;border:1px solid #ccc;text-align:left">Descriptions</th><th style="padding:8px;border:1px solid #ccc;text-align:left;width:70px">Qty</th><th style="padding:8px;border:1px solid #ccc;text-align:left;width:80px">Fee ($)</th><th style="padding:8px;border:1px solid #ccc;text-align:left;width:100px">Due</th><th style="padding:8px;border:1px solid #ccc;text-align:center;width:60px">Action</th></tr></thead>
+        <tbody id="itemsBody"></tbody>
+      </table>
+    </div>
+    <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <button class="bo" onclick="addRow()"><i class="fas fa-plus"></i> បន្ថែមបន្ទាត់ (Add Row)</button>
+      <select id="quickAddSelect" class="fi" style="width:auto;min-width:200px;font-size:12px;padding:5px 10px" onchange="quickAddService()">
+        <option value="">+ ជ្រើសរើសសេវាកម្ម (Quick Add)...</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Signatures -->
+  <div class="card">
+    <div class="fb" style="font-size:16px;font-weight:700;color:var(--primary);border-bottom:2px solid var(--gold);padding-bottom:7px;margin-bottom:14px;display:flex;align-items:center;gap:8px">
+      <span style="background:var(--primary);color:#fff;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px">៣</span>
+      បញ្ចូលហត្ថលេខា (Upload Signatures)
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px">
+      <div style="border:1px solid var(--bdr);border-radius:10px;padding:14px">
+        <div style="font-weight:700;color:var(--primary);font-size:13px"><i class="fas fa-signature"></i> ហត្ថលេខាអ្នកទទួល</div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;margin:6px 0"><input type="text" id="sRD" class="fi" value="១៣" style="width:55px"><input type="text" id="sRMo" class="fi" value="សីហា" style="width:75px"><input type="text" id="sRY" class="fi" value="២០២៦" style="width:85px"></div>
+        <div style="border:2px dashed var(--bdr);border-radius:10px;padding:12px;text-align:center;cursor:pointer;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center" onclick="document.getElementById('sRI').click()">
+          <div id="sRP"><i class="fas fa-paperclip"></i><div style="font-size:11px;color:var(--muted)">📎 ជ្រើសរូប</div></div>
+          <img id="sRV" style="max-width:100%;max-height:70px;display:none">
+        </div>
+        <input type="file" id="sRI" accept="image/*" style="display:none" onchange="upSig(event,'r')">
+        <div style="margin-top:6px"><input type="text" id="sRN" class="fi" value="ស៊ុំ រដ្ឋា"></div>
+      </div>
+      <div style="border:1px solid var(--bdr);border-radius:10px;padding:14px">
+        <div style="font-weight:700;color:var(--primary);font-size:13px"><i class="fas fa-signature"></i> ហត្ថលេខាសាមីខ្លួន</div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;margin:6px 0"><input type="text" id="sWPlace" class="fi" value="រាជធានីភ្នំពេញ" style="width:100px"><input type="text" id="sWD" class="fi" value="១៦" style="width:55px"><input type="text" id="sWMo" class="fi" value="សីហា" style="width:75px"><input type="text" id="sWY" class="fi" value="២០២៦" style="width:85px"></div>
+        <div style="border:2px dashed var(--bdr);border-radius:10px;padding:12px;text-align:center;cursor:pointer;min-height:60px" onclick="document.getElementById('sWI').click()">
+          <div id="sWP"><i class="fas fa-paperclip"></i><div style="font-size:11px;color:var(--muted)">📎 ជ្រើសរូប</div></div>
+          <img id="sWV" style="max-width:100%;max-height:70px;display:none">
+        </div>
+        <input type="file" id="sWI" accept="image/*" style="display:none" onchange="upSig(event,'w')">
+        <div style="margin-top:6px"><input type="text" id="sWN" class="fi" value="ជ្រុន ឃី"></div>
+      </div>
+      <div style="border:1px solid var(--bdr);border-radius:10px;padding:14px">
+        <div style="font-weight:700;color:var(--primary);font-size:13px"><i class="fas fa-signature"></i> ហត្ថលេខា Cashier</div>
+        <div style="border:2px dashed var(--bdr);border-radius:10px;padding:12px;text-align:center;cursor:pointer;min-height:60px;margin-top:6px" onclick="document.getElementById('sCI').click()">
+          <div id="sCP"><i class="fas fa-paperclip"></i><div style="font-size:11px;color:var(--muted)">📎 ជ្រើសរូប</div></div>
+          <img id="sCV" style="max-width:100%;max-height:70px;display:none">
+        </div>
+        <input type="file" id="sCI" accept="image/*" style="display:none" onchange="upSig(event,'c')">
+        <div style="margin-top:6px"><input type="text" id="sCN" class="fi" value="ស៊ុំ រដ្ឋា"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="no-print" style="text-align:center;padding:8px 0 36px">
+    <button class="bgo" onclick="submitForm()"><i class="fas fa-save"></i> 📝 រក្សាទុក និងមើល A4</button>
+  </div>
+</div>
+
+<!-- ===== A4 VIEW (Landscape) ===== -->
+<div id="a4Sec" style="display:none">
+  <div class="no-print" style="text-align:center;padding:16px 20px;position:sticky;top:0;background:var(--bg);z-index:100;border-bottom:1px solid var(--bdr)">
+    <div style="font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:600">មុខងារនាំចេញ៖</div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="export-btn" onclick="printPDF()"><i class="fas fa-print"></i> 🖨️ PDF</button>
+      <button class="export-btn" onclick="openExportModal('jpeg','jpg')"><i class="fas fa-file-image"></i> 📄 JPG</button>
+      <button class="export-btn" onclick="openExportModal('png','png')"><i class="fas fa-image"></i> 🖼️ PNG</button>
+      <button class="bo" onclick="swTab('form')"><i class="fas fa-arrow-left"></i> ត្រឡប់</button>
+    </div>
+  </div>
+
+  <!-- PAGE 1: Registration Card (Landscape, full page) -->
+  <div id="pg1" class="a4-page border-double" style="padding:12mm 14mm">
+    <div style="display:flex;flex-direction:column;height:100%">
+      <div style="text-align:center;margin-bottom:6px">
+        <div style="font-size:13px;font-weight:700">ក្រសួងអប់រំ យុវជន និងកីឡា</div>
+        <div class="fb" style="font-size:16px;font-weight:900">សាកលវិទ្យាល័យឥន្ទ្រវិជ្ជា</div>
+        <div style="font-size:12px;font-weight:600">ព្រះរាជាណាចក្រកម្ពុជា</div>
+        <div style="font-size:13px;font-weight:700;letter-spacing:6px;margin:3px 0">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+        <div style="font-size:16px;color:#8B6914;margin:4px 0;letter-spacing:10px">🙣 ✤ 🙡</div>
+        <div class="fb" style="font-size:18px;font-weight:900;text-decoration:underline">សលាកបត្រឯកត្តជន</div>
+        <div style="font-size:11px;color:#555;margin-top:2px">ប្រវត្តិរូបសង្ខេប (ច្បាប់ដើមសម្រាប់សាលា)</div>
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:6px">
+        <div style="display:flex;flex:1;align-items:baseline"><span style="font-weight:600">ឆមាសទី៖</span><span style="border-bottom:1px solid #000;flex:1;min-height:18px;margin-left:3px;padding:0 3px" id="a_termNo"></span></div>
+        <div style="display:flex;flex:1;align-items:baseline"><span style="font-weight:600">ឆ្នាំទី៖</span><span style="border-bottom:1px solid #000;flex:1;min-height:18px;margin-left:3px;padding:0 3px" id="a_yearNo"></span></div>
+      </div>
+      <div style="display:flex;gap:16px;flex:1">
+        <div id="a_phB" style="width:100px;height:130px;border:1.5px solid #000;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#f5f5f5;flex-shrink:0"><span style="font-size:9px;color:#999;text-align:center">(រូបថតថ្មី)<br>3.5 x 4.5</span></div>
+        <div style="flex:1" id="certFields"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:12px;padding:0 10px">
+        <div style="text-align:center">
+          <div style="font-weight:700;margin-bottom:3px">ហត្ថលេខាអ្នកទទួល</div>
+          <div style="font-size:11px;margin-bottom:3px">ថ្ងៃទី <span id="a_sRD"></span> ខែ <span id="a_sRMo"></span> ឆ្នាំ <span id="a_sRY"></span></div>
+          <img id="a_sRI" src="" style="display:none;max-width:130px;max-height:45px;object-fit:contain">
+          <div style="border-bottom:1px solid #000;width:150px;margin:3px auto"></div>
+          <div id="a_sRN" style="font-weight:600">ស៊ុំ រដ្ឋា</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-weight:700;margin-bottom:3px">ហត្ថលេខា និងឈ្មោះសាមីខ្លួន</div>
+          <div style="font-size:11px;margin-bottom:3px">ធ្វើនៅ <span id="a_sWPlace"></span> ថ្ងៃទី <span id="a_sWD"></span> ខែ <span id="a_sWMo"></span> ឆ្នាំ <span id="a_sWY"></span></div>
+          <img id="a_sWI" src="" style="display:none;max-width:130px;max-height:45px;object-fit:contain">
+          <div style="border-bottom:1px solid #000;width:150px;margin:3px auto"></div>
+          <div id="a_sWN" style="font-weight:600">ជ្រុន ឃី</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: Receipt (2 copies side by side, Landscape) -->
+  <div id="pg2" class="a4-page" style="padding:10mm 12mm;background:#E8F4FD">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;height:100%">
+      <!-- Original -->
+      <div style="border-right:1px dashed #999;padding-right:12px;display:flex;flex-direction:column">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
+          <div><div class="fb" style="font-size:13px;font-weight:900">សាកលវិទ្យាល័យឥន្ទ្រវិជ្ជា</div><div style="font-size:10px;color:#555">University of Indrawichea</div></div>
+          <img src="https://uploads.onecompiler.io/44cqyzh66/44mzant86/01-4x6.png" alt="Logo" style="height:40px">
+        </div>
+        <div style="text-align:center;font-size:12px;color:#8B6914;letter-spacing:6px;margin:1px 0 4px">❧❧ ❦ ☙☙</div>
+        <div style="font-size:9px;color:#666;border:1px solid #ccc;border-radius:4px;padding:4px 8px;margin-bottom:6px;background:#fafafa">
+          <strong>Others</strong><br>អាសយដ្ឋានៈ ភូមិសាស្រ្តលាត សង្កាត់កំពង់កណ្តាល ក្រុងកំពត<br>Phone: 0963 4444 69
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+          <div><strong>Date:</strong> <span id="a_rD">13 / Aug / 2026</span></div>
+          <div><strong>Nº: UI</strong> <span id="a_rNo">UI-2026-000001</span></div>
+        </div>
+        <div class="fb" style="font-size:16px;font-weight:900;text-align:center;margin-bottom:6px;text-decoration:underline">RECEIPT</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:10.5px;margin-bottom:4px">
+          <div><strong>Name:</strong> <span id="a_rName"></span></div>
+          <div><span id="a_rMale" style="font-weight:700">☑</span> Male &nbsp; <span id="a_rFemale" style="font-weight:700">☐</span> Female</div>
+          <div><strong>Degree:</strong> <span id="a_rDeg">បរិញ្ញាបត្រជាន់ខ្ពស់</span></div>
+          <div><strong>Major:</strong> <span id="a_rMaj">រដ្ឋបាលសាធារណៈ</span></div>
+          <div><strong>Year:</strong> <span id="a_rYr">2</span></div>
+          <div><strong>Batch:</strong> <span id="a_rBa">12</span></div>
+          <div><strong>Term:</strong> <span id="a_rTe">2</span></div>
+          <div><strong>Time:</strong> <span id="a_rTi">S - S</span></div>
+          <div style="grid-column:1/-1"><strong>Contact:</strong> <span id="a_rCon">096 80 84 029</span></div>
+          <div style="grid-column:1/-1"><strong>Note:</strong> <span id="a_rNote" style="color:#666">នីតិវិធីស្នើសុំប្រឡងបញ្ចប់</span></div>
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:10px;margin-top:3px;flex:1">
+          <thead><tr><th style="border:1px solid #000;padding:2px 4px;background:#f0f0f0;width:22px">Nº</th><th style="border:1px solid #000;padding:2px 4px;background:#f0f0f0">Descriptions</th><th style="border:1px solid #000;padding:2px 4px;background:#f0f0f0;width:40px">Qty</th><th style="border:1px solid #000;padding:2px 4px;background:#f0f0f0;width:50px">Fee</th><th style="border:1px solid #000;padding:2px 4px;background:#f0f0f0;width:60px">Due</th></tr></thead>
+          <tbody id="a_itemsBody"></tbody>
+          <tfoot><tr><td colspan="3" style="border:1px solid #000;padding:2px 4px;text-align:right;font-weight:700">Total:</td><td id="a_totalAmt" style="border:1px solid #000;padding:2px 4px;text-align:right;font-weight:700">$80.00</td><td style="border:1px solid #000"></td></tr>
+          <tr><td colspan="5" style="border:none;padding:2px 4px;text-align:right;font-style:italic;font-size:9px;color:#666">on-refundable</td></tr></tfoot>
+        </table>
+        <div style="margin-top:6px;text-align:right;padding-right:10px">
+          <div style="font-weight:700;font-size:11px">Cashier:</div>
+          <div style="font-size:10px">Signature:</div>
+          <img id="a_sCI" src="" style="display:none;max-width:100px;max-height:35px;margin-left:auto">
+          <div style="border-bottom:1px solid #000;width:120px;margin:2px auto 0;margin-left:auto"></div>
+          <div id="a_sCN" style="font-weight:600;font-size:11px">ស៊ុំ រដ្ឋា</div>
+        </div>
+      </div>
+      <!-- Copy -->
+      <div style="padding-left:6px;display:flex;flex-direction:column">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
+          <div><div class="fb" style="font-size:13px;font-weight:900">សាកលវិទ្យាល័យឥន្ទ្រវិជ្ជា</div><div style="font-size:10px;color:#555">University of Indrawichea</div></div>
+          <img src="https://uploads.onecompiler.io/44cqyzh66/44mzant86/01-4x6.png" alt="Logo" style="height:40px">
+        </div>
+        <div style="text-align:center;font-size:12px;color:#8B6914;letter-spacing:6px;margin:1px 0 4px">❧❧ ❦ ☙☙</div>
+        <div style="font-size:9px;color:#666;border:1px solid #ccc;border-radius:4px;padding:4px 8px;margin-bottom:6px;background:#fafafa">
+          <strong>Others</strong><br>អាសយដ្ឋានៈ ភូមិសាស្រ្តលាត សង្កាត់កំពង់កណ្តាល ក្រុងកំពត<br>Phone: 0963 4444 69
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+          <div><strong>Date:</strong> <span id="a_rD2">13 / Aug / 2026</span></div>
+          <div><strong>Nº: UI</strong> <span id="a_rNo2">UI-2026-000001</span></div>
+        </div>
+        <div class="fb" style="font-size:16px;font-weight:900;text-align:center;margin-bottom:6px;text-decoration:underline">RECEIPT (COPY)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:10.5px;margin-bottom:4px">
+          <div><strong>Name:</strong> <span id="a_rName2"></span></div>
+          <div><span id="a_rMale2" style="font-weight:700">☑</span> Male &nbsp; <span id="a_rFemale2" style="font-weight:700">☐</span> Female</div>
+          <div><strong>Degree:</strong> <span id="a_rDeg2">បរិញ្ញាបត្រជាន់ខ្ពស់</span></div>
+          <div><strong>Major:</strong> <span id="a_rMaj2">រដ្ឋបាលសាធារណៈ</span></div>
+          <div><strong>Year:</strong> <span id="a_rYr2">2</span></div>
+          <div><strong>Batch:</strong> <span id="a_rBa2">12</span></div>
+          <div><strong>Term:</strong> <span id="a_rTe2">2</span></div>
+          <div><strong>Time:</strong> <span id="a_rTi2">S - S</span></div>
+          <div style="grid-column:1/-1"><strong>Contact:</strong> <span id="a_rCon2">096 80 84 029</span></div>
+          <div style="grid-column:1/-1"><strong>Note:</strong> <span id="a_rNote2" style="color:#666">នីតិវិធីស្នើសុំប្រឡងបញ្ចប់</span></div>
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:10px;margin-top:3px;flex:1">
+          <thead><tr><th style="border:1px solid #000;padding:2px 4px;background:#f0f0f0;width:22px">Nº</th><th style="border:1px solid #000;padding:2px 4px;background:#f0f0f0">Descriptions</th><th style="border:1px solid #000;padding:2px 4px;background:#f0f0f0;width:40px">Qty</th><th style="border:1px solid #000;padding:2px 4px;background:#f0f0f0;width:50px">Fee</th><th style="border:1px solid #000;padding:2px 4px;background:#f0f0f0;width:60px">Due</th></tr></thead>
+          <tbody id="a_itemsBody2"></tbody>
+          <tfoot><tr><td colspan="3" style="border:1px solid #000;padding:2px 4px;text-align:right;font-weight:700">Total:</td><td id="a_totalAmt2" style="border:1px solid #000;padding:2px 4px;text-align:right;font-weight:700">$80.00</td><td style="border:1px solid #000"></td></tr>
+          <tr><td colspan="5" style="border:none;padding:2px 4px;text-align:right;font-style:italic;font-size:9px;color:#666">on-refundable</td></tr></tfoot>
+        </table>
+        <div style="margin-top:6px;text-align:right;padding-right:10px">
+          <div style="font-weight:700;font-size:11px">Cashier:</div>
+          <div style="font-size:10px">Signature:</div>
+          <img id="a_sCI2" src="" style="display:none;max-width:100px;max-height:35px;margin-left:auto">
+          <div style="border-bottom:1px solid #000;width:120px;margin:2px auto 0;margin-left:auto"></div>
+          <div id="a_sCN2" style="font-weight:600;font-size:11px">ស៊ុំ រដ្ឋា</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FEE POLICY MODAL ===== -->
+<div class="modal" id="feeModal">
+  <div class="modal-content">
+    <span class="modal-close" onclick="closeFeeModal()">&times;</span>
+    <h3 class="fb" style="font-size:20px;color:var(--primary);margin-bottom:12px">📋 គោលការណ៍បង់ថ្លៃសិក្សា និងសេវា</h3>
+    <div style="font-size:13px;line-height:1.7;color:#333">
+      <p style="font-weight:700;color:var(--primary);margin:8px 0 4px">ប្រការ១ - លក្ខខណ្ឌនៃការបង់ថ្លៃសិក្សា</p>
+      <ul style="padding-left:20px;list-style:disc"><li>មុននឹងចូលរៀន(ដើមឆ្នាំសិក្សា ឬដើមឆមាស) និស្សិតទាំងអស់ត្រូវបង់ថ្លៃសិក្សាជាមុន ទើបអាចអនុញ្ញាតឱ្យចូលរៀនបាន។</li>
+      <li>ការបង់ថ្លៃសិក្សារបស់និស្សិតមានពីរលក្ខខណ្ឌគឺ អាចបង់ជាឆមាស ឬ បង់ជាឆ្នាំសិក្សា។</li></ul>
+      <p style="font-weight:700;color:var(--primary);margin:8px 0 4px">ប្រការ២ - អំពីការអនុគ្រោះ និងការផាកពិន័យ</p>
+      <ul style="padding-left:20px;list-style:disc"><li>អនុគ្រោះជូនយ៉ាងយូរពីរសប្តាហ៍ បន្ទាប់ពីថ្ងៃចូលរៀនដោយមិនមានការផាកពិន័យ។</li>
+      <li>ករណីលើសពីនេះ នោះនឹងត្រូវទទួលការផាកពិន័យក្នុងមួយថ្ងៃចំនួន ០២ (ពីរ) ដុល្លារ។</li></ul>
+      <p style="font-weight:700;color:var(--primary);margin:8px 0 4px">ប្រការ៣ - អំពីថ្លៃសេវាប្រឡងសង</p>
+      <ul style="padding-left:20px;list-style:disc"><li><strong>ប្រឡងសងឆមាស៖</strong> បរិញ្ញាបត្ររង/បរិញ្ញាបត្រ $18/មុខ, ជាន់ខ្ពស់ $25, បណ្ឌិត $30</li>
+      <li><strong>ប្រឡងសងបញ្ចប់ការសិក្សា (State Exam)៖</strong> បរិញ្ញាបត្ររង/បរិញ្ញាបត្រ $70/មុខ, ជាន់ខ្ពស់ $80</li>
+      <li><strong>ប្រឡងសងយកបេក្ខជនបណ្ឌិត (Ph.D. Candidate)៖</strong> $90/មុខ</li></ul>
+      <p style="font-weight:700;color:var(--primary);margin:8px 0 4px">ប្រការ៤ - អំពីការបង់ថ្លៃសេវាផ្សេងៗ</p>
+      <ul style="padding-left:20px;list-style:disc;columns:2;column-gap:20px">
+        <li>ថ្លៃផ្ញើកង់ $0.125</li><li>ថ្លៃផ្ញើម៉ូតូ $0.25</li>
+        <li>ថ្លៃផ្ញើរថយន្ត $0.50</li><li>ថ្លៃលិខិតសុំច្បាប់ $0.125</li>
+        <li>ថ្លៃធ្វើកាត $0.125</li><li>ថ្លៃលិខិតសុំព្យួរការសិក្សា $2.50</li>
+        <li>ថ្លៃលិខិតសុំប្តូរពេលសិក្សា $1.25</li><li>ថ្លៃលិខិតសុំប្តូរជំនាញ $5</li>
+        <li>ថ្លៃពាក្យសុំចុះឈ្មោះចូលរៀន $3.75</li><li>ថ្លៃធ្វើលិខិតបញ្ជាក់ការសិក្សា $10</li>
+        <li>ថ្លៃធ្វើវិញ្ញាបនបត្រឆ្នាំមូលដ្ឋាន $20</li><li>ថ្លៃធ្វើសញ្ញាបត្របណ្តោះអាសន្ន (បរិញ្ញា/រង) $20</li>
+        <li>ថ្លៃធ្វើសញ្ញាបត្របណ្តោះអាសន្ន (ជាន់ខ្ពស់) $30</li><li>ថ្លៃធ្វើសញ្ញាបត្របណ្តោះអាសន្ន (បណ្ឌិត) $100</li>
+        <li>ថ្លៃធ្វើព្រឹត្តិបត្រពិន្ទុ (បរិញ្ញា/រង) $30</li><li>ថ្លៃធ្វើព្រឹត្តិបត្រពិន្ទុ (ជាន់ខ្ពស់) $45</li>
+        <li>ថ្លៃធ្វើព្រឹត្តិបត្រពិន្ទុ (បណ្ឌិត) $100</li><li>ថ្លៃដកសញ្ញាបត្រ (បរិញ្ញា/រង) $20</li>
+        <li>ថ្លៃដកសញ្ញាបត្រ (ជាន់ខ្ពស់) $50</li><li>វិញ្ញាបនបត្រវាយតម្លៃស្មើបរិញ្ញាបត្រ (សមមូល) $450</li>
+        <li>ប្រកាសនីយបត្របេក្ខជនបណ្ឌិត $75</li><li>សញ្ញាបត្រថ្នាក់បណ្ឌិត $130</li>
+      </ul>
+    </div>
+    <div style="margin-top:16px;text-align:right"><button class="bo" onclick="closeFeeModal()">បិទ</button></div>
+  </div>
+</div>
+
+<!-- ===== EXPORT SELECT MODAL ===== -->
+<div class="modal export-modal" id="exportModal">
+  <div class="modal-content">
+    <span class="modal-close" onclick="closeExportModal()">&times;</span>
+    <h3 class="fb" style="font-size:18px;color:var(--primary);margin-bottom:12px">📤 ជ្រើសរើសទំព័រសម្រាប់នាំចេញ</h3>
+    <div style="display:flex;flex-direction:column;gap:10px;padding:10px 0">
+      <button onclick="exportSelectedPage(1)" class="bgo" style="padding:12px;font-size:14px;width:100%"><i class="fas fa-id-card"></i> ទំព័រទី ១ (សលាកបត្រ)</button>
+      <button onclick="exportSelectedPage(2)" class="bgo" style="padding:12px;font-size:14px;width:100%;background:linear-gradient(135deg,var(--primary),#5A2220)"><i class="fas fa-receipt"></i> ទំព័រទី ២ (វិក្កយបត្រ)</button>
+      <button onclick="exportSelectedPage(0)" class="bo" style="padding:12px;font-size:14px;width:100%"><i class="fas fa-layer-group"></i> ទាំងពីរទំព័រ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast & Loading -->
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastM"></span></div>
+<div id="loadOv"><div style="width:40px;height:40px;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite"></div><div style="color:#fff;font-weight:600" id="loadTxt">កំពុងដំណើរការ...</div></div>
+
+<script>
+// ===== SERVICE CATALOG (ប្រការ ៣ & ៤) =====
+const serviceCatalog = [
+  { name: 'ប្រឡងសងឆមាស (បរិញ្ញាបត្ររង/បរិញ្ញាបត្រ)', fee: 18 },
+  { name: 'ប្រឡងសងឆមាស (ជាន់ខ្ពស់)', fee: 25 },
+  { name: 'ប្រឡងសងឆមាស (បណ្ឌិត)', fee: 30 },
+  { name: 'ប្រឡងសងបញ្ចប់ការសិក្សា (បរិញ្ញាបត្ររង/បរិញ្ញាបត្រ)', fee: 70 },
+  { name: 'ប្រឡងសងបញ្ចប់ការសិក្សា (ជាន់ខ្ពស់)', fee: 80 },
+  { name: 'ប្រឡងសងយកបេក្ខជនបណ្ឌិត (Ph.D. Candidate)', fee: 90 },
+  { name: 'លិខិតបញ្ជាក់ការសិក្សា', fee: 10 },
+  { name: 'វិញ្ញាបនបត្រឆ្នាំមូលដ្ឋាន', fee: 20 },
+  { name: 'សញ្ញាបត្របណ្តោះអាសន្ន (បរិញ្ញាបត្ររង/បរិញ្ញាបត្រ)', fee: 20 },
+  { name: 'សញ្ញាបត្របណ្តោះអាសន្ន (ជាន់ខ្ពស់)', fee: 30 },
+  { name: 'សញ្ញាបត្របណ្តោះអាសន្ន (បណ្ឌិត)', fee: 100 },
+  { name: 'ព្រឹត្តិបត្រពិន្ទុ (បរិញ្ញាបត្ររង/បរិញ្ញាបត្រ)', fee: 30 },
+  { name: 'ព្រឹត្តិបត្រពិន្ទុ (ជាន់ខ្ពស់)', fee: 45 },
+  { name: 'ព្រឹត្តិបត្រពិន្ទុ (បណ្ឌិត)', fee: 100 },
+  { name: 'ដកសញ្ញាបត្រ (បរិញ្ញាបត្ររង/បរិញ្ញាបត្រ)', fee: 20 },
+  { name: 'ដកសញ្ញាបត្រ (ជាន់ខ្ពស់)', fee: 50 },
+  { name: 'វិញ្ញាបនបត្រវាយតម្លៃស្មើបរិញ្ញាបត្រ (សមមូល)', fee: 450 },
+  { name: 'ប្រកាសនីយបត្របេក្ខជនបណ្ឌិត', fee: 75 },
+  { name: 'សញ្ញាបត្រថ្នាក់បណ្ឌិត', fee: 130 },
+  { name: 'លិខិតសុំព្យួរការសិក្សា', fee: 2.50 },
+  { name: 'លិខិតសុំប្តូរជំនាញ', fee: 5 },
+  { name: 'ពាក្យសុំចុះឈ្មោះចូលរៀន', fee: 3.75 }
+];
+
+// ===== STATE =====
+const sig={r:null,w:null,c:null};
+let photo=null;
+let exportMime='png', exportExt='png';
+
+// ===== DEFAULT ITEMS =====
+const defItems=[
+  {d:'ពាក្យសុំប្រឡងបញ្ចប់ MA',q:'ជ.១២ វគ្គ២',f:'0',du:'-'},
+  {d:'លិខិតបញ្ជាក់ការសិក្សាMA12.2',q:'ឆ្នាំទី១ ឆ២',f:'10',du:'-'},
+  {d:'លិខិតបញ្ជាក់ការសិក្សាMA12.2',q:'ឆ្នាំទី២ ឆ២',f:'10',du:'-'},
+  {d:'ព្រឹត្តិបត្រពិន្ទុ MA ឆ្នាំទី១+ទី២',q:'01',f:'30',du:'-'},
+  {d:'លក្ខណៈវិនិច្ឆ័យ + GPA',q:'សេវា',f:'30',du:'-'}
+];
+
+// ===== CORE =====
+function gv(id){return document.getElementById(id)?.value?.trim()||''}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function toast(m){const t=document.getElementById('toast');document.getElementById('toastM').textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
+function showLoad(t){document.getElementById('loadOv').style.display='flex';document.getElementById('loadTxt').textContent=t||'កំពុងដំណើរការ...'}
+function hideLoad(){document.getElementById('loadOv').style.display='none'}
+
+// ===== ADMIN =====
+function toggleAdmin(){
+  const pwd=prompt('បញ្ចូល PIN អ្នកគ្រប់គ្រង:');
+  if(pwd==='110792'){
+    toast('🔓 បើករបៀប Admin');
+    document.getElementById('tAdmin').style.background='#2E7D32';
+    document.getElementById('tAdmin').innerHTML='<i class="fas fa-unlock"></i> Admin Mode ON';
+  } else if(pwd!==null) toast('PIN មិនត្រឹមត្រូវ!');
+}
+
+// ===== TAB =====
+function swTab(t){
+  const f=document.getElementById('formSec'),a=document.getElementById('a4Sec');
+  if(t==='form'){f.style.display='block';a.style.display='none';document.getElementById('tF').classList.add('active');document.getElementById('tA').classList.remove('active')}
+  else{renderA4();f.style.display='none';a.style.display='block';document.getElementById('tF').classList.remove('active');document.getElementById('tA').classList.add('active');window.scrollTo(0,0)}
+}
+
+// ===== PHOTO & SIG =====
+function upPhoto(e){const f=e.target.files[0];if(!f)return;compressImage(f,800,600,function(dataUrl){photo=dataUrl;document.getElementById('phV').src=photo;document.getElementById('phV').style.display='block';document.getElementById('phP').style.display='none';toast('រូបថតបានបង្ហាប់រួច')})}
+function upSig(e,t){const f=e.target.files[0];if(!f)return;compressImage(f,400,150,function(dataUrl){sig[t]=dataUrl;const m={r:'R',w:'W',c:'C'};const k=m[t];document.getElementById('s'+k+'V').src=sig[t];document.getElementById('s'+k+'V').style.display='block';document.getElementById('s'+k+'P').style.display='none';toast('បានផ្ទុកហត្ថលេខា')})}
+
+function compressImage(file,maxW,maxH,cb){
+  const r=new FileReader();r.onload=function(e){
+    const img=new Image();img.onload=function(){
+      let w=img.width,h=img.height;if(w>maxW){h=h*maxW/w;w=maxW}if(h>maxH){w=w*maxH/h;h=maxH}
+      const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');ctx.drawImage(img,0,0,w,h);cb(c.toDataURL('image/jpeg',0.7));
+    };img.src=e.target.result;
+  };r.readAsDataURL(file);
+}
+
+// ===== QUICK ADD =====
+function populateQuickAdd(){
+  const sel=document.getElementById('quickAddSelect');
+  sel.innerHTML='<option value="">+ ជ្រើសរើសសេវាកម្ម (Quick Add)...</option>';
+  serviceCatalog.forEach(s=>{
+    const opt=document.createElement('option');
+    opt.value=s.fee;
+    opt.textContent=`${s.name} ($${s.fee})`;
+    opt.dataset.name=s.name;
+    sel.appendChild(opt);
+  });
+}
+
+function quickAddService(){
+  const sel=document.getElementById('quickAddSelect');
+  if(!sel.value)return;
+  const fee=sel.value;
+  const name=sel.options[sel.selectedIndex].dataset.name||sel.options[sel.selectedIndex].text.split(' (')[0];
+  const items=getItems();
+  items.push({d:name,q:'1',f:fee,du:''});
+  renderItems(items);
+  sel.value='';
+  toast('បានបន្ថែម "'+name+'" ដោយស្វ័យប្រវត្តិ');
+}
+
+// ===== ITEMS =====
+function renderItems(items){
+  const tb=document.getElementById('itemsBody');tb.innerHTML='';let total=0;
+  items.forEach((it,i)=>{
+    total+=parseFloat(it.f)||0;
+    tb.innerHTML+=`<tr>
+      <td style="padding:6px;border:1px solid #ccc;text-align:center">${i+1}</td>
+      <td style="padding:6px;border:1px solid #ccc"><input type="text" class="fi" value="${esc(it.d)}" style="font-size:12px" data-idx="${i}" data-field="d"></td>
+      <td style="padding:6px;border:1px solid #ccc"><input type="text" class="fi" value="${esc(it.q)}" style="font-size:12px;text-align:center" data-idx="${i}" data-field="q"></td>
+      <td style="padding:6px;border:1px solid #ccc"><input type="text" class="fi" value="${esc(it.f)}" style="font-size:12px;text-align:right" data-idx="${i}" data-field="f" oninput="calcTotal()"></td>
+      <td style="padding:6px;border:1px solid #ccc"><input type="text" class="fi" value="${esc(it.du)}" style="font-size:12px;text-align:center" data-idx="${i}" data-field="du"></td>
+      <td style="padding:6px;border:1px solid #ccc;text-align:center"><button class="bd" onclick="delRow(${i})" style="background:#C62828;color:#fff;border:none;border-radius:4px;padding:3px 9px;cursor:pointer"><i class="fas fa-times"></i></button></td>
+    </tr>`;
+  });
+  document.getElementById('tot').textContent=total.toFixed(2);
+  document.querySelectorAll('#itemsBody input').forEach(inp=>{
+    inp.addEventListener('input',function(){const idx=parseInt(this.dataset.idx);const field=this.dataset.field;const items=getItems();items[idx][field]=this.value;calcTotal();});
+  });
+}
+function getItems(){const rows=document.querySelectorAll('#itemsBody tr');const items=[];rows.forEach(row=>{const inp=row.querySelectorAll('input');if(inp.length>=4)items.push({d:inp[0].value,q:inp[1].value,f:inp[2].value,du:inp[3].value})});return items}
+function calcTotal(){let t=0;document.querySelectorAll('#itemsBody input[data-field="f"]').forEach(inp=>{const v=parseFloat(inp.value);if(!isNaN(v))t+=v});document.getElementById('tot').textContent=t.toFixed(2);}
+function addRow(){const items=getItems();items.push({d:'',q:'',f:'',du:''});renderItems(items);}
+function delRow(idx){const items=getItems();items.splice(idx,1);renderItems(items);}
+
+// ===== BUILD A4 =====
+const certFields=[
+  {id:'khN',label:'នាមត្រកូល-នាមខ្លួន',full:true},
+  {id:'enN',label:'អក្សរឡាតាំង',full:true},
+  {id:'gender',label:'ភេទ',w:'60px'},
+  {id:'eth',label:'ជនជាតិ',w:'60px'},
+  {id:'nat',label:'សញ្ជាតិ',w:'60px'},
+  {type:'date',label:'កើតថ្ងៃទី',subs:['bD','bM','bY']},
+  {id:'bP',label:'ទីកន្លែងកំណើត',full:true},
+  {id:'addr',label:'អាសយដ្ឋានបច្ចុប្បន្ន',full:true},
+  {id:'faN',label:'ឪពុក',w:'80px'},
+  {id:'moN',label:'ម្តាយ',w:'80px'},
+  {id:'exC',label:'ជានិស្សិតថ្នាក់',w:'80px'},
+  {id:'univ',label:'មហាវិទ្យាល័យ',full:true},
+  {id:'major',label:'ឯកទេសសិក្សា',w:'80px'},
+  {id:'exCen',label:'មណ្ឌលប្រឡង',full:true},
+  {id:'docRequest',label:'ស្នើសុំចេញឯកសារ',full:true},
+  {type:'date',label:'សម័យប្រឡងគល់បញ្ជី',subs:['eD','eM','eY']},
+  {id:'dipN',label:'លេខសញ្ញាបត្រ',full:true},
+  {id:'passY',label:'សម័យប្រឡង/ឆ្នាំជាប់',w:'70px'},
+  {id:'phone',label:'ទូរស័ព្ទ',w:'100px'}
+];
+
+function buildCertFields(target){
+  const c=document.getElementById(target);c.innerHTML='';
+  certFields.forEach(f=>{
+    const div=document.createElement('div');div.style.cssText='display:flex;align-items:baseline;margin-bottom:4px;font-size:12px';
+    if(f.type==='date'){
+      div.innerHTML=`<span style="font-weight:600;white-space:nowrap">${f.label}</span>`+
+        `<span style="border-bottom:1px solid #000;width:30px;min-height:16px;padding:0 2px;margin:0 2px" id="a_${f.subs[0]}"></span>`+
+        `<span style="margin:0 2px">ខែ</span>`+
+        `<span style="border-bottom:1px solid #000;width:40px;min-height:16px;padding:0 2px" id="a_${f.subs[1]}"></span>`+
+        `<span style="margin:0 2px">ឆ្នាំ</span>`+
+        `<span style="border-bottom:1px solid #000;width:50px;min-height:16px;padding:0 2px" id="a_${f.subs[2]}"></span>`;
+    } else {
+      const w=f.w?`width:${f.w}`:'flex:1';const full=f.full?'flex:1':'';
+      div.innerHTML=`<span style="font-weight:600;white-space:nowrap">${f.label}</span>`+
+        `<span style="border-bottom:1px solid #000;${full||w};min-height:16px;padding:0 2px;margin-left:2px" id="a_${f.id}"></span>`;
+    }
+    c.appendChild(div);
+  });
+}
+
+function renderA4(){
+  // Page 1: Registration
+  document.getElementById('a_termNo').textContent=gv('termNo');
+  document.getElementById('a_yearNo').textContent=gv('yearNo');
+  const pb=document.getElementById('a_phB');pb.innerHTML=photo?`<img src="${photo}" style="width:100%;height:100%;object-fit:cover">`:`<span style="font-size:9px;color:#999;text-align:center">(រូបថតថ្មី)<br>3.5 x 4.5</span>`;
+  certFields.forEach(f=>{
+    if(f.type==='date'){f.subs.forEach(sid=>{const e=document.getElementById('a_'+sid);if(e)e.textContent=gv(sid)})}
+    else{const e=document.getElementById('a_'+f.id);if(e)e.textContent=gv(f.id)}
+  });
+  document.getElementById('a_sRD').textContent=gv('sRD');
+  document.getElementById('a_sRMo').textContent=gv('sRMo');
+  document.getElementById('a_sRY').textContent=gv('sRY');
+  const sri=document.getElementById('a_sRI');if(sig.r){sri.src=sig.r;sri.style.display='block'}else{sri.style.display='none'}
+  document.getElementById('a_sRN').textContent=gv('sRN')||'ស៊ុំ រដ្ឋា';
+  document.getElementById('a_sWPlace').textContent=gv('sWPlace');
+  document.getElementById('a_sWD').textContent=gv('sWD');
+  document.getElementById('a_sWMo').textContent=gv('sWMo');
+  document.getElementById('a_sWY').textContent=gv('sWY');
+  const swi=document.getElementById('a_sWI');if(sig.w){swi.src=sig.w;swi.style.display='block'}else{swi.style.display='none'}
+  document.getElementById('a_sWN').textContent=gv('sWN')||'ជ្រុន ឃី';
+
+  // Page 2: Receipt
+  const name=gv('enN')||gv('khN')||'ជ្រុន ឃី';
+  const gender=gv('gender');
+  const deg=gv('rDeg')||'បរិញ្ញាបត្រជាន់ខ្ពស់';
+  const major=gv('major')||'រដ្ឋបាលសាធារណៈ';
+  const yr=gv('rYr')||'2';
+  const ba=gv('rBa')||'12';
+  const te=gv('rTe')||'2';
+  const ti=gv('rTi')||'S - S';
+  const con=gv('phone')||'096 80 84 029';
+  const note=gv('rNote')||'នីតិវិធីស្នើសុំប្រឡងបញ្ចប់';
+  const rDate=`${gv('rD')||'13'} / ${gv('rMo')||'Aug'} / ${gv('rY')||'2026'}`;
+  const rNo=gv('rNo')||'UI-2026-000001';
+
+  const setText=(id,val)=>{const el=document.getElementById(id);if(el)el.textContent=val};
+  setText('a_rD',rDate); setText('a_rD2',rDate);
+  setText('a_rNo',rNo); setText('a_rNo2',rNo);
+  setText('a_rName',name); setText('a_rName2',name);
+  const male=gender==='ប្រុស'?'☑':'☐';const female=gender==='ស្រី'?'☑':'☐';
+  setText('a_rMale',male); setText('a_rMale2',male);
+  setText('a_rFemale',female); setText('a_rFemale2',female);
+  setText('a_rDeg',deg); setText('a_rDeg2',deg);
+  setText('a_rMaj',major); setText('a_rMaj2',major);
+  setText('a_rYr',yr); setText('a_rYr2',yr);
+  setText('a_rBa',ba); setText('a_rBa2',ba);
+  setText('a_rTe',te); setText('a_rTe2',te);
+  setText('a_rTi',ti); setText('a_rTi2',ti);
+  setText('a_rCon',con); setText('a_rCon2',con);
+  setText('a_rNote',note); setText('a_rNote2',note);
+
+  // Items
+  const tb=document.getElementById('a_itemsBody');tb.innerHTML='';let total=0;
+  const tb2=document.getElementById('a_itemsBody2');tb2.innerHTML='';
+  const items=getItems();
+  items.forEach((it,i)=>{
+    total+=parseFloat(it.f)||0;
+    const khNum=['០','១','២','៣','៤','៥','៦','៧','៨','៩'];
+    const n=String(i+1).split('').map(d=>khNum[+d]||d).join('');
+    const row=`<tr><td style="border:1px solid #000;padding:2px 4px;text-align:center">${n}</td><td style="border:1px solid #000;padding:2px 4px">${esc(it.d)}</td><td style="border:1px solid #000;padding:2px 4px;text-align:center">${esc(it.q)}</td><td style="border:1px solid #000;padding:2px 4px;text-align:right">$${it.f||'-'}</td><td style="border:1px solid #000;padding:2px 4px">${esc(it.du)}</td></tr>`;
+    tb.innerHTML+=row; tb2.innerHTML+=row;
+  });
+  document.getElementById('a_totalAmt').textContent='$'+total.toFixed(2);
+  document.getElementById('a_totalAmt2').textContent='$'+total.toFixed(2);
+
+  // Cashier
+  const sci=document.getElementById('a_sCI');if(sig.c){sci.src=sig.c;sci.style.display='block'}else{sci.style.display='none'}
+  const sci2=document.getElementById('a_sCI2');if(sig.c){sci2.src=sig.c;sci2.style.display='block'}else{sci2.style.display='none'}
+  document.getElementById('a_sCN').textContent=gv('sCN')||'ស៊ុំ រដ្ឋា';
+  document.getElementById('a_sCN2').textContent=gv('sCN')||'ស៊ុំ រដ្ឋា';
+}
+
+// ===== SUBMIT FORM (Save to LocalStorage + Auto ID) =====
+function submitForm(){
+  // Generate auto receipt number if empty
+  if(!gv('rNo') || gv('rNo')===''){
+    const now=new Date();
+    const year=now.getFullYear();
+    const random=String(Math.floor(Math.random()*9000)+1000);
+    document.getElementById('rNo').value=`UI-${year}-${random}`;
+    document.getElementById('autoReceiptNo').textContent=document.getElementById('rNo').value;
+  }
+  // Save to LocalStorage
+  const data={};
+  document.querySelectorAll('#formSec .fi').forEach(el=>{
+    if(el.id) data[el.id]=el.value;
+  });
+  data._items=getItems();
+  data._sig=sig;
+  data._photo=photo;
+  data._timestamp=new Date().toISOString();
+  try{
+    localStorage.setItem('ui_registration_data',JSON.stringify(data));
+    toast('✅ រក្សាទុកទិន្នន័យដោយជោគជ័យ!');
+  }catch(e){
+    // Fallback without images
+    const fallback={...data};
+    fallback._sig={r:null,w:null,c:null};
+    fallback._photo=null;
+    localStorage.setItem('ui_registration_data',JSON.stringify(fallback));
+    toast('⚠️ រក្សាទុកអត្ថបទបាន (រូបភាពធំពេក)');
+  }
+  renderA4();
+  swTab('a4');
+}
+
+// ===== MODALS =====
+function openFeeModal(){document.getElementById('feeModal').classList.add('show')}
+function closeFeeModal(){document.getElementById('feeModal').classList.remove('show')}
+document.addEventListener('click',function(e){if(e.target===document.getElementById('feeModal'))closeFeeModal()});
+
+// Export Modal
+function openExportModal(mime,ext){
+  exportMime=mime; exportExt=ext;
+  document.getElementById('exportModal').classList.add('show');
+}
+function closeExportModal(){document.getElementById('exportModal').classList.remove('show')}
+document.addEventListener('click',function(e){if(e.target===document.getElementById('exportModal'))closeExportModal()});
+
+// ===== EXPORT SELECTED PAGE =====
+function exportSelectedPage(pageNum){
+  closeExportModal();
+  showLoad('កំពុងបង្កើតរូបភាព...');
+  renderA4();
+  setTimeout(()=>{
+    let pages=[];
+    if(pageNum===1) pages=[document.getElementById('pg1')];
+    else if(pageNum===2) pages=[document.getElementById('pg2')];
+    else pages=[document.getElementById('pg1'),document.getElementById('pg2')];
+    let idx=0, canvases=[];
+    function capNext(){
+      if(idx>=pages.length){combine();return}
+      const p=pages[idx];const orig=p.style.boxShadow;p.style.boxShadow='none';
+      html2canvas(p,{scale:2,useCORS:true,backgroundColor:'#fff',logging:false}).then(c=>{canvases.push(c);p.style.boxShadow=orig;idx++;capNext()}).catch(()=>{p.style.boxShadow=orig;idx++;capNext()});
+    }
+    function combine(){
+      if(!canvases.length){hideLoad();toast('មិនអាចបង្កើតរូបភាព');return}
+      const gap=40,totalH=canvases.reduce((s,c)=>s+c.height,0)+gap*(canvases.length-1),maxW=Math.max(...canvases.map(c=>c.width));
+      const fc=document.createElement('canvas');fc.width=maxW;fc.height=totalH;const ctx=fc.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,fc.width,fc.height);let y=0;canvases.forEach(c=>{ctx.drawImage(c,0,y);y+=c.height+gap});
+      const mimeType='image/'+exportMime;
+      fc.toBlob(b=>{
+        if(!b){hideLoad();toast('មិនអាចបង្កើតឯកសារ');return}
+        const url=URL.createObjectURL(b);const a=document.createElement('a');a.href=url;a.download='UI_Page'+pageNum+'_'+gv('rNo')+'.'+exportExt;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);hideLoad();toast('នាំចេញជោគជ័យ!');
+      },mimeType,0.92);
+    }
+    capNext();
+  },300);
+}
+
+// ===== PRINT PDF =====
+function printPDF(){
+  showLoad('កំពុងរៀបចំបោះពុម្ព...');
+  renderA4();
+  setTimeout(()=>{
+    const pw=window.open('','_blank','width=900,height=700');
+    if(!pw){hideLoad();toast('សូមអនុញ្ញាត popup');return}
+    const fonts='<link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700;900&family=Noto+Sans+Khmer:wght@300;400;600;700&display=swap" rel="stylesheet">';
+    const css=`
+      <style>
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'Noto Sans Khmer',sans-serif;background:#fff;color:#000}
+        .fb{font-family:'Battambang','Noto Sans Khmer',sans-serif}
+        .page{width:297mm;min-height:210mm;padding:12mm 14mm;font-size:12.5px;line-height:1.55}
+        .page-break{page-break-after:always}
+        .border-double{border:3px double #000}
+        @media print{@page{size:A4 landscape;margin:0}}
+      </style>
+    `;
+    pw.document.write(`<!DOCTYPE html><html lang="km"><head><meta charset="UTF-8">${fonts}${css}</head><body>`);
+    pw.document.write(document.getElementById('pg1').outerHTML.replace('id="pg1"','class="page border-double page-break"'));
+    pw.document.write(document.getElementById('pg2').outerHTML.replace('id="pg2"','class="page"'));
+    pw.document.write('</body></html>');
+    pw.document.close();
+    pw.onload=function(){setTimeout(()=>{pw.focus();pw.print();hideLoad();toast('បើកផ្ទាំងបោះពុម្ពរួច')},500)};
+    setTimeout(()=>{try{pw.focus();pw.print()}catch(e){}hideLoad()},3000);
+  },300);
+}
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded',()=>{
+  buildCertFields('certFields');
+  renderItems(defItems);
+  populateQuickAdd();
+  // Auto generate receipt number
+  const now=new Date();
+  const year=now.getFullYear();
+  const random=String(Math.floor(Math.random()*9000)+1000);
+  document.getElementById('rNo').value=`UI-${year}-${random}`;
+  document.getElementById('autoReceiptNo').textContent=document.getElementById('rNo').value;
+  document.getElementById('rNo').addEventListener('input',function(){
+    document.getElementById('autoReceiptNo').textContent=this.value;
+  });
+  // Load saved data if exists
+  try{
+    const saved=localStorage.getItem('ui_registration_data');
+    if(saved){
+      const data=JSON.parse(saved);
+      Object.keys(data).forEach(k=>{
+        if(k.startsWith('_'))return;
+        const el=document.getElementById(k);
+        if(el) el.value=data[k]||'';
+      });
+      if(data._items) renderItems(data._items);
+      if(data._photo){photo=data._photo;const v=document.getElementById('phV');v.src=photo;v.style.display='block';document.getElementById('phP').style.display='none'}
+      if(data._sig){['r','w','c'].forEach(t=>{
+        if(data._sig[t]){sig[t]=data._sig[t];const m={r:'R',w:'W',c:'C'};const k=m[t];const v=document.getElementById('s'+k+'V');if(v){v.src=sig[t];v.style.display='block';document.getElementById('s'+k+'P').style.display='none'}}
+      })}
+    }
+  }catch(e){}
+});
+</script>
+</body>
+</html>
